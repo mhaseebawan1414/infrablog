@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #faf9f7;
+    --foreground: #1a1815;
+    --muted: #f0ede8;
+    --muted-foreground: #7c7165;
+    --accent: #e8e4dc;
+    --border: #e2ddd6;
+    --card: #ffffff;
+    --card-foreground: #1a1815;
+    --primary: #1a1815;
+    --primary-foreground: #faf9f7;
+    --serif: 'Georgia', 'Times New Roman', serif;
+  }
+  .dark {
+    --background: #0f0e0c;
+    --foreground: #f0ede8;
+    --muted: #1e1c19;
+    --muted-foreground: #9a9088;
+    --accent: #252320;
+    --border: #2a2722;
+    --card: #161412;
+    --card-foreground: #f0ede8;
+    --primary: #f0ede8;
+    --primary-foreground: #0f0e0c;
+  }
+  * { border-color: var(--border); }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: 'kern' 1, 'liga' 1;
+  }
+  h1,h2,h3,h4 { font-family: var(--serif); letter-spacing: -0.02em; }
+}
+
+@layer utilities {
+  .font-serif { font-family: var(--serif); }
+  .text-muted-foreground { color: var(--muted-foreground); }
+  .bg-background { background-color: var(--background); }
+  .bg-card { background-color: var(--card); }
+  .text-foreground { color: var(--foreground); }
+  .border-border { border-color: var(--border); }
+  .bg-muted { background-color: var(--muted); }
+  .bg-accent { background-color: var(--accent); }
+  .bg-primary { background-color: var(--primary); }
+  .text-primary-foreground { color: var(--primary-foreground); }
+}

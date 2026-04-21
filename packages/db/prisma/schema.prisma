@@ -1,0 +1,142 @@
+// InfraBlog v1 Prisma schema
+// PostgreSQL, snake_case columns mapped to camelCase in code.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+}
+
+enum UserRole {
+  ADMIN
+  AUTHOR
+  READER
+}
+
+model User {
+  id            String    @id @default(cuid())
+  clerkId       String?   @unique @map("clerk_id")
+  email         String    @unique
+  emailVerified DateTime? @map("email_verified")
+  name          String?
+  image         String?
+  role          UserRole  @default(AUTHOR)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  profile Profile?
+  posts   Post[]
+
+  @@map("users")
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  bio       String?
+  website   String?
+  twitter   String?
+  github    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Post {
+  id              String     @id @default(cuid())
+  slug            String     @unique
+  title           String
+  content         String     @db.Text
+  excerpt         String?
+  coverImage      String?    @map("cover_image")
+  status          PostStatus @default(DRAFT)
+  publishedAt     DateTime?  @map("published_at")
+  scheduledAt     DateTime?  @map("scheduled_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+  authorId        String     @map("author_id")
+  ogTitle         String?    @map("og_title")
+  ogDescription   String?    @map("og_description")
+  ogImage         String?    @map("og_image")
+  includeInRss    Boolean    @default(true) @map("include_in_rss")
+  readingMinutes  Int?       @map("reading_minutes")
+
+  author     User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  tags       PostTag[]
+  categories PostCategory[]
+  schedule   ScheduledPublish?
+
+  @@index([status, publishedAt])
+  @@index([authorId])
+  @@map("posts")
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  posts PostTag[]
+
+  @@map("tags")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  posts PostCategory[]
+
+  @@map("categories")
+}
+
+model PostTag {
+  postId String @map("post_id")
+  tagId  String @map("tag_id")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@map("post_tags")
+}
+
+model PostCategory {
+  postId     String @map("post_id")
+  categoryId String @map("category_id")
+
+  post     Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([postId, categoryId])
+  @@map("post_categories")
+}
+
+model ScheduledPublish {
+  id          String   @id @default(cuid())
+  postId      String   @unique @map("post_id")
+  scheduledAt DateTime @map("scheduled_at")
+  processed   Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([processed, scheduledAt])
+  @@map("scheduled_publishes")
+}

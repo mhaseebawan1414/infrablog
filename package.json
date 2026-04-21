@@ -1,0 +1,25 @@
+{
+  "name": "infrablog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "InfraBlog - a minimalist, high-end technical blogging platform.",
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @infrablog/db prisma generate",
+    "db:migrate": "pnpm --filter @infrablog/db prisma migrate dev"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.6",
+    "typescript": "^5.5.4",
+    "prettier": "^3.3.3"
+  },
+  "packageManager": "pnpm@9.6.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
